@@ -247,6 +247,26 @@ An enemy asset describes its properties and available behaviors. It does not dec
 
 External artwork import should be supported so creators can bring in art made with other tools. The integrated editor remains a real authoring tool, not a mandatory gate for creating playable content.
 
+### 5.3 Advanced animation authoring
+
+Animation is a core Asset Editor capability, not just a basic frame-by-frame timeline. DANKYANZ must support animation definitions that represent visual states, directional movement, transitions, and authored sequences for ships, enemies, bosses, and other assets.
+
+The intended capabilities include:
+
+- **Frame animation:** editable frame sequences, timing, looping, playback speed, and frame-level preview.
+- **Directional animation:** separate directional clips or views for movement directions (for example left, right, diagonals, forward, and backward), with explicit mirroring rules where appropriate.
+- **State-based animation:** named states such as idle, moving, turning, attacking, charging, damaged, stunned, and defeated. Assets may define different state sets; these are examples, not mandatory states for every asset.
+- **Transitions:** configurable conditions, priorities, interruption behavior, and transition timing between states. The runtime selects states based on supported gameplay parameters and events.
+- **Sequenced animation:** ordered multi-part sequences with timing, visual changes, effects, and completion points. Ship transformation between saved ship-level configurations is a key example; boss introductions, phase transitions, and destruction sequences are others.
+- **Layered animation:** where useful, independent visual elements such as ship body, engine effects, weapon effects, or overlays can animate together without requiring every combination to be drawn as a separate complete sprite.
+- **Events and synchronization markers:** authored markers can identify moments such as a transformation handoff, effect cue, or animation completion. Gameplay consequences remain controlled by validated runtime systems rather than arbitrary animation scripts.
+
+Ship directional behavior must respond to movement direction or supported movement parameters. Ship animation may vary by transformation level. Enemy assets may define unique animation states and transitions appropriate to their design. Bosses may use richer state and sequence structures.
+
+The authoring workflow should provide timeline-based editing and preview, with a state/transition view or equivalent way to organize complex animation logic. Creators should be able to preview directional inputs, state changes, sequence playback, and transitions without launching a full stage.
+
+Animation definitions must be data-driven and validated. They must not require community-provided executable scripts. The exact animation schema and visual authoring interface remain implementation decisions; do not equate this requirement with adopting Godot's editor UI or exposing native Godot scene/resource files as the community format.
+
 ---
 
 ## 6. Gameplay Editor
@@ -470,6 +490,7 @@ Focus:
 Focus:
 - Core pixel drawing/editing tools.
 - Layers, frames, animation, onion skinning, palettes.
+- Advanced animation authoring for directional movement, asset-specific states and transitions, layered visuals, and multi-part sequences such as ship transformations.
 - Undo/redo and project save/reopen.
 - PNG/spritesheet import/export.
 - Specialized ship, gun, bullet, enemy, background, and decoration editors.
@@ -553,7 +574,8 @@ Do not silently invent answers to these questions:
 - What is the final package/archive format?
 - What are the detailed dependency migration and compatibility policies?
 - What are the exact online Community Library features and moderation workflows?
-- What are the detailed first-release boundaries for each editor?
+- What are the detailed first-release boundaries for each editor and advanced animation authoring?
+- What exact animation state, transition, directional-view, sequence, event-marker, and layered-animation schema is needed?
 
 Resolve questions when they become necessary for the relevant design or implementation stage. Do not turn every open question into a blocking upfront research task.
 
@@ -575,7 +597,8 @@ Resolve questions when they become necessary for the relevant design or implemen
 12. Do not over-engineer abstractions before real requirements justify them.
 13. Do not confuse eventual product scope with first implementation priority.
 14. Do not prioritize Arcade or Story ahead of the primary Roguelite experience.
-15. Do not claim features, tests, performance, or milestones are complete without evidence.
+15. Treat advanced animation (directional, state-based, transition-driven, layered, and sequenced) as a core authoring requirement; do not reduce the Asset Editor to a basic frame timeline.
+16. Do not claim features, tests, performance, or milestones are complete without evidence.
 
 ---
 
