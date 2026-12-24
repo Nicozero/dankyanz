@@ -306,7 +306,7 @@ Shader and material definitions must be checked against the capabilities of Andr
 
 ---
 
-##  6. Gameplay Editor
+## 6. Gameplay Editor
 
 The Gameplay Editor creates reusable playable content. It is separate from the Asset Editor.
 
@@ -537,12 +537,13 @@ Focus:
 - Spawn/wave definitions.
 - Encounters and bosses.
 - Stages and supported progression composition, prioritizing Roguelite maps, nodes, run flow, and the content those nodes reference.
+- Gameplay-scope event/condition/action logic for supported triggers, boss phases, encounter events, spawn rules, and stage progression.
 - Save, reopen, validate, and replay.
 - Use starter and imported artwork with the Stage 2 metadata seam.
 - Practical playtesting/iteration workflow.
 - Support Arcade progression after the primary Roguelite authoring workflow; Story composition can follow without requiring a separate content runtime.
 
-**Exit evidence:** A creator can assemble, save, reopen, and play a custom encounter/stage using supported content, without requiring the full Asset Editor.
+**Exit evidence:** A creator can assemble, save, reopen, and play a custom encounter/stage using supported content and validated gameplay event logic, without requiring the full Asset Editor.
 
 ### Stage 4 — Asset Creation
 
