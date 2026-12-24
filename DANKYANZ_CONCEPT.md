@@ -39,28 +39,35 @@ The creative ceiling should be broad within the shmup domain. A creator should b
 
 DANKYANZ is a 2D shmup. Its gameplay is based on player ships, weapons, projectiles, enemies, attack patterns, encounters, stages, and progression.
 
-### 2.1 Gameplay modes
+### 2.1 Gameplay modes and priority
 
-The intended built-in gameplay directions are:
+The intended built-in gameplay modes have this priority:
 
-**Story**
+1. **Roguelite — primary gameplay experience.**
+2. **Arcade — secondary gameplay experience.**
+3. **Story — supporting mode with the lowest priority.**
+
+This is the priority for gameplay design and development, not a decision to remove any mode from the eventual product.
+
+**Roguelite — primary**
+- Progression is organized as a branching map or graph of nodes.
+- Nodes can represent stages, battles, shops, events, bosses, or other supported activities.
+- A run selects and sequences reusable gameplay content according to its progression rules.
+- Run progression, meaningful route choices, rewards, shops, events, battles, and bosses form the central gameplay loop.
+- Cooperative play is intended to be integrated into Roguelite.
+
+**Arcade — secondary**
+- Endless or continuously extending progression.
+- Reusable encounter segments are selected and arranged through generation and difficulty rules.
+- Cooperative play is intended to be integrated into Arcade.
+
+**Story — lowest priority**
 - Chapters contain ordered stages.
 - A chapter can include bosses, narrative, and scripted gameplay events.
 - Story is a progression structure, not a different kind of stage.
 - Whether Story supports co-op is unresolved; do not assume either support or exclusion.
 
-**Roguelite**
-- Progression is organized as a branching map or graph of nodes.
-- Nodes can represent stages, battles, shops, events, bosses, or other supported activities.
-- A run selects and sequences reusable gameplay content according to its progression rules.
-- Cooperative play is intended to be integrated into Roguelite.
-
-**Arcade**
-- Endless or continuously extending progression.
-- Reusable encounter segments are selected and arranged through generation and difficulty rules.
-- Cooperative play is intended to be integrated into Arcade.
-
-A **stage** is reusable gameplay content. It is not exclusive to Story and can be used by other supported progression structures.
+A **stage** is reusable gameplay content. It is not exclusive to Story and can be used by Roguelite, Arcade, or other supported progression structures.
 
 ### 2.2 Co-op is a participation capability
 
@@ -431,10 +438,13 @@ Focus:
 - Ship transformation and per-level configurations.
 - R&D validation for official configurations.
 - Data-driven official enemies, attacks, bosses, and encounters.
-- Compact official Arcade and Story slice.
+- Build the first official Roguelite experience as the primary gameplay slice. Prove the run loop with branching node progression and an initial selection of battles, encounters, rewards, shops, events, and bosses.
+- Establish the shared runtime primitives needed by Roguelite and reusable by the other modes.
+- Add the secondary Arcade progression direction after the core Roguelite loop is working; do not let Arcade work displace Roguelite priorities.
+- Keep Story as the lowest gameplay priority; its broader chapter and narrative implementation can follow the primary modes.
 - Establish minimum asset metadata: stable asset ID, metadata version, pivot, coordinate convention, sockets, collision geometry, and basic frame references.
 
-**Exit evidence:** Players can enjoy and replay the official slice without needing to open an editor; core official gameplay uses structured definitions intended for later editing.
+**Exit evidence:** Players can complete and replay the initial official Roguelite experience without opening an editor; its core gameplay uses structured definitions intended for later editing. The runtime foundations are reusable by Arcade and Story.
 
 ### Stage 3 — Gameplay Creation
 
@@ -445,10 +455,11 @@ Focus:
 - Formations.
 - Spawn/wave definitions.
 - Encounters and bosses.
-- Stages and supported progression composition.
+- Stages and supported progression composition, prioritizing Roguelite maps, nodes, run flow, and the content those nodes reference.
 - Save, reopen, validate, and replay.
 - Use starter and imported artwork with the Stage 2 metadata seam.
 - Practical playtesting/iteration workflow.
+- Support Arcade progression after the primary Roguelite authoring workflow; Story composition can follow without requiring a separate content runtime.
 
 **Exit evidence:** A creator can assemble, save, reopen, and play a custom encounter/stage using supported content, without requiring the full Asset Editor.
 
@@ -483,7 +494,7 @@ Focus:
 
 Do not pull these forward without a clear prerequisite and product reason:
 - Online co-op networking.
-- Full Roguelite implementation before the core runtime is proven.
+- Expanding Roguelite content and procedural complexity before the core Roguelite run loop is proven. Roguelite itself is the primary mode and is not deferred behind Arcade or Story.
 - A full general-purpose scripting DSL.
 - Arbitrary executable community content.
 - Hosted Community Library before local package workflows.
@@ -504,7 +515,8 @@ This document deliberately distinguishes certainty levels.
 - It is not a general-purpose game creator.
 - Asset Editor and Gameplay Editor are separate tools.
 - Players can create complete custom gameplay experiences inside DANKYANZ.
-- Story, Roguelite, and Arcade are intended gameplay modes.
+- Roguelite is the primary gameplay mode, Arcade is second, and Story is the lowest priority.
+- Story, Roguelite, and Arcade are all intended gameplay modes.
 - Co-op is intended to integrate into Roguelite and Arcade, not to be treated as a separate progression mode.
 - Story co-op is unresolved.
 - Full creation capability is a goal on Android, Windows, Linux, and Web.
@@ -562,7 +574,8 @@ Resolve questions when they become necessary for the relevant design or implemen
 11. Do not require online services for local creation or play.
 12. Do not over-engineer abstractions before real requirements justify them.
 13. Do not confuse eventual product scope with first implementation priority.
-14. Do not claim features, tests, performance, or milestones are complete without evidence.
+14. Do not prioritize Arcade or Story ahead of the primary Roguelite experience.
+15. Do not claim features, tests, performance, or milestones are complete without evidence.
 
 ---
 
