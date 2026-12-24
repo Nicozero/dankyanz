@@ -167,6 +167,8 @@ Expected asset categories include:
 - Enemies.
 - Backgrounds.
 - Decorations.
+- Reusable visual effects (VFX), such as particles, trails, beams, and impact effects.
+- Reusable shader definitions and presets.
 - Other supporting visual or audio assets required by supported gameplay.
 
 An asset's artwork and its game-specific behavior/metadata are related but distinct. The generic pixel document should not become polluted with DANKYANZ-specific gameplay properties.
@@ -267,9 +269,44 @@ The authoring workflow should provide timeline-based editing and preview, with a
 
 Animation definitions must be data-driven and validated. They must not require community-provided executable scripts. The exact animation schema and visual authoring interface remain implementation decisions; do not equate this requirement with adopting Godot's editor UI or exposing native Godot scene/resource files as the community format.
 
+### 5.4 Visual effects (VFX)
+
+VFX are reusable visual-effect definitions, distinct from ordinary asset animation. They may be attached to assets, sockets, projectiles, or world positions, and may also be activated by supported events and actions.
+
+The intended VFX authoring capabilities include:
+
+- Sprite/frame-based effects.
+- Particle effects with configurable emission, movement, lifetime, and appearance.
+- Projectile trails and other trails.
+- Beams and sustained effects.
+- Impact, muzzle-flash, explosion, shield, charging, engine, and transformation effects.
+- Layering and compositing of effect elements.
+- Duration, looping, playback, and attachment/position controls.
+- Reusable effect definitions that can be referenced by multiple assets and gameplay definitions.
+- Preview and tuning without requiring a full stage to run.
+
+VFX should be usable independently of the asset or encounter that first used them. Runtime resource limits and quality/performance controls are required, particularly for Android and Web. Exact particle features, authoring interface, and performance budgets remain open decisions.
+
+### 5.5 Shader and material effects
+
+Shaders modify the rendered appearance of assets and effects. They are distinct from pixel artwork, animation, and particle/VFX simulation.
+
+The intended capability includes built-in shader presets with editable parameters, such as:
+
+- Palette swaps, gradients, and color cycling.
+- Glow/emission and color modulation.
+- Dissolve and transparency effects.
+- Distortion and heat effects.
+- Holographic, scanline, and surface effects.
+- Environmental effects such as water distortion where supported.
+
+Shader parameters should be exposed through validated definitions and may be animated or changed by supported event actions. Advanced custom shader authoring is a possible creator capability, but its language, restrictions, validation, and platform support are unresolved. Do not assume unrestricted engine shader access or arbitrary executable code.
+
+Shader and material definitions must be checked against the capabilities of Android, Windows, Linux, and Web targets. Unsupported effects need a defined validation failure or fallback behavior; platform support must not be assumed from editor preview alone.
+
 ---
 
-## 6. Gameplay Editor
+##  6. Gameplay Editor
 
 The Gameplay Editor creates reusable playable content. It is separate from the Asset Editor.
 
@@ -292,6 +329,30 @@ Important responsibility boundaries:
 - Progression composition determines how playable content is sequenced.
 
 The editor should support quick testing and iteration, including playtesting selected content without requiring a complete run where practical. Exact debugging and preview features should be prioritized from real workflow needs.
+
+### 6.1 Shared event, condition, and action logic
+
+DANKYANZ should provide a restricted, data-driven event logic system that connects supported asset presentation and gameplay behavior. This is the intended form of in-game scripting for creators: authored conditions and triggers that invoke validated actions, not unrestricted GDScript or a general-purpose programming environment.
+
+The shared logic model should support:
+
+- **Events:** named runtime occurrences, such as movement-direction changes, weapon firing, collisions, health changes, enemy defeat, stage/node entry, or animation completion.
+- **Conditions:** checks against supported values and states, such as health thresholds, movement direction, target state, counters, or progression state.
+- **Actions:** approved operations such as playing an animation, changing an animation state, activating VFX, changing exposed shader parameters, playing audio, spawning supported entities, activating an attack pattern, changing a boss phase, or advancing a stage event.
+- **Combinations:** multiple conditions with AND/OR logic, where useful.
+- **Timing and sequencing:** delays, ordered actions, waits for supported completion markers, and repeat/one-shot behavior.
+- **State transitions:** controlled transitions between supported visual or gameplay states, with explicit priority and interruption behavior where needed.
+
+The same underlying event/condition/action concepts should be usable in two scopes:
+
+- **Asset/presentation logic:** responds to asset events and controls animation, VFX, audio cues, and exposed shader parameters.
+- **Gameplay logic:** responds to gameplay events and controls supported encounters, attacks, spawns, phases, stage events, and progression behavior.
+
+Examples include: a ship changing movement direction and playing the matching directional animation; a gun receiving an actual firing event and playing its firing animation and muzzle flash; a boss crossing a health threshold and entering a new phase with a transformation sequence and new attack pattern; or a stage advancing when its encounter is complete.
+
+Presentation logic must not become the authority for gameplay outcomes. For example, a gun animation responds to the runtime's firing event; it does not independently decide firing rate or damage. Animation markers may synchronize presentation and request validated actions, but gameplay consequences remain controlled by the gameplay runtime.
+
+The logic system must be declarative, validated, bounded, and deterministic where it affects simulation. It must not provide arbitrary file, network, operating-system, native-library, or engine-internal access. Avoid infinite or unbounded execution, and define limits for action chains, loops, and per-tick work. The exact authoring interface—event/condition/action lists, visual nodes, or a combination—remains unresolved and should be tested with representative creator workflows before selection.
 
 Players can create complete custom gameplay experiences, but those experiences must remain expressible through supported DANKYANZ runtime systems.
 
@@ -491,13 +552,17 @@ Focus:
 - Core pixel drawing/editing tools.
 - Layers, frames, animation, onion skinning, palettes.
 - Advanced animation authoring for directional movement, asset-specific states and transitions, layered visuals, and multi-part sequences such as ship transformations.
+- Shared event/condition/action authoring for asset presentation logic, including animation triggers and synchronization.
+- Reusable VFX authoring, including sprite effects, particles, trails, beams, and attached effects.
+- Shader presets and editable parameters, with a validated path for advanced custom shader authoring if platform constraints permit.
+- Preview and validation of animation, VFX, and shader combinations on representative target platforms.
 - Undo/redo and project save/reopen.
 - PNG/spritesheet import/export.
 - Specialized ship, gun, bullet, enemy, background, and decoration editors.
 - Visual editing of pivots, sockets, hitboxes, hurtboxes, and other metadata.
 - Platform-specific UI shells over shared document/editing behavior.
 
-**Exit evidence:** A creator can author and save the required ship, gun, bullet, and enemy artwork and metadata inside DANKYANZ, and use those assets in playable content on target platforms.
+**Exit evidence:** A creator can author and save the required ship, gun, bullet, enemy, background, and decoration artwork and metadata inside DANKYANZ; create and reuse animation, VFX, and supported shader definitions; and use these assets in playable content on target platforms.
 
 ### Stage 5 — Sharing
 
@@ -516,8 +581,8 @@ Focus:
 Do not pull these forward without a clear prerequisite and product reason:
 - Online co-op networking.
 - Expanding Roguelite content and procedural complexity before the core Roguelite run loop is proven. Roguelite itself is the primary mode and is not deferred behind Arcade or Story.
-- A full general-purpose scripting DSL.
-- Arbitrary executable community content.
+- A full general-purpose textual scripting language.
+- Arbitrary executable community content. (The restricted declarative event/condition/action system is part of the intended creation capability.)
 - Hosted Community Library before local package workflows.
 - Advanced pixel-art features before essential editing is reliable.
 - General plugin/extension frameworks.
@@ -576,6 +641,13 @@ Do not silently invent answers to these questions:
 - What are the exact online Community Library features and moderation workflows?
 - What are the detailed first-release boundaries for each editor and advanced animation authoring?
 - What exact animation state, transition, directional-view, sequence, event-marker, and layered-animation schema is needed?
+- What is the preferred creator-facing event/condition/action authoring interface: structured lists, visual nodes, or both?
+- Which runtime events, conditions, and actions are available to asset-level versus gameplay-level logic?
+- What execution limits, debugging tools, and validation feedback are required for authored logic?
+- What VFX particle, trail, beam, attachment, and compositing capabilities are required initially?
+- What VFX performance budgets and quality/fallback rules apply to Android and Web?
+- Which built-in shader presets and parameters are required?
+- Is custom shader code authoring included in the eventual creator toolset, and if so, what restrictions and cross-platform compatibility rules apply?
 
 Resolve questions when they become necessary for the relevant design or implementation stage. Do not turn every open question into a blocking upfront research task.
 
@@ -598,7 +670,9 @@ Resolve questions when they become necessary for the relevant design or implemen
 13. Do not confuse eventual product scope with first implementation priority.
 14. Do not prioritize Arcade or Story ahead of the primary Roguelite experience.
 15. Treat advanced animation (directional, state-based, transition-driven, layered, and sequenced) as a core authoring requirement; do not reduce the Asset Editor to a basic frame timeline.
-16. Do not claim features, tests, performance, or milestones are complete without evidence.
+16. Treat VFX and shader definitions as reusable, validated visual capabilities with platform-aware limits and fallbacks.
+17. Keep event/condition/action logic restricted and data-driven; do not turn it into unrestricted general-purpose scripting or allow presentation logic to own gameplay outcomes.
+18. Do not claim features, tests, performance, or milestones are complete without evidence.
 
 ---
 
